@@ -4,9 +4,11 @@
 
 PeekInside is a security forensics tool for MacOS. It makes use of Endpoint Security, Network Extension, System Extensions, XPC and [mitmproxy](https://www.mitmproxy.org/) so you can see exactly what processes are doing.
 
-![PeekInside showing file activity from a sample build](docs/images/actions.png)
+![PeekInside Actions showing a demo server opening, reading, and closing site.css alongside a preview of the stylesheet](docs/images/peekinside-actions.png)
 
-![PeekInside showing TCP and UDP connections for a sample app](docs/images/connections.png)
+![PeekInside Traffic showing local HTTP requests and the response headers and HTML for GET /index.html](docs/images/peekinside-traffic.png)
+
+*The demo server logged its own Read events. Live capture shows file opens and closes when enabled.*
 
 > Please note Network Extension's granularity depends on the application being signed with an Apple's paid developer account. This prevents non-signed compilations of PeekInside from being acurate while showing "Connections" (netstat-like outpout). Other features work.
 
