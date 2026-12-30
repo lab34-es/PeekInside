@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p .build/cache
+export CLANG_MODULE_CACHE_PATH="$PWD/.build/cache/clang"
+xcrun swift "$@" --cache-path "$PWD/.build/cache" --manifest-cache local

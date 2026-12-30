@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>ConnectionsExtension</string>
+    <key>CFBundleName</key><string>PeekInside Connections</string>
+    <key>CFBundleDisplayName</key><string>PeekInside Connections</string>
+    <key>CFBundlePackageType</key><string>SYSX</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSSystemExtensionUsageDescription</key>
+    <string>PeekInside reports process, address, port and timing information for network connections. It allows all flows.</string>
+    <key>NetworkExtension</key>
+    <dict>
+        <key>NEProviderClasses</key>
+        <dict>
+            <key>com.apple.networkextension.filter-data</key>
+            <string>PeekInsideConnectionProvider</string>
+        </dict>
+    </dict>
+</dict>
+</plist>

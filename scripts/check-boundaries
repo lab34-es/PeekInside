@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Ask Swift to parse the imports, including scoped imports and attributes.
+check_layer() {
+    local dir=$1 allowed=$2 imports module
+    imports=$(swiftc -frontend -emit-imported-modules "$dir"/*.swift)
+    while IFS= read -r module; do
+        if [[ -n "$module" && " $allowed " != *" $module "* ]]; then
+            echo "$dir cannot import $module. Pass data through Contracts and wire the feature in app/." >&2
+            return 1
+        fi
+    done <<< "$imports"
+}
+check_layer packages/Contracts "Foundation"
+check_layer packages/NativeUI "Contracts SwiftUI Foundation AppKit"
+for dir in features/*/wire; do
+    check_layer "$dir" "Contracts Foundation"
+done
+for dir in features/*/provider; do
+    feature=$(basename "$(dirname "$dir")")
+    check_layer "$dir" "Contracts Foundation Darwin Network NetworkExtension Security ${feature}Wire"
+    check_layer "features/$feature/extension" "Foundation NetworkExtension ${feature}Provider"
+done
+host_modules=""
+client_modules=""
+for dir in features/*/host; do
+    feature=$(basename "$(dirname "$dir")")
+    host_modules="$host_modules ${feature}Host"
+    permitted="Contracts Foundation Darwin Security ${feature}Native ${feature}Wire"
+    if [[ "$feature" == Connections ]]; then permitted="$permitted NetworkExtension SystemExtensions SQLite3"; fi
+    check_layer "$dir" "$permitted"
+done
+for dir in features/*/ui; do
+    feature=$(basename "$(dirname "$dir")")
+    client_modules="$client_modules ${feature}UI"
+    permitted="Contracts SwiftUI AppKit NativeUI Foundation"
+    if [[ "$feature" == FilePreview ]]; then permitted="$permitted PDFKit IOSurface"; fi
+    check_layer "$dir" "$permitted"
+done
+check_layer app/host "Foundation Combine Contracts $host_modules"
+check_layer app/client "SwiftUI AppKit Foundation Host NativeUI Contracts $client_modules"
+echo "Feature boundaries passed."

@@ -1,0 +1,4 @@
+{"time":"2026-04-04T18:43:02.173819Z","process":{"audit_token":{"pid":415,"euid":501},"executable":{"path":"/bin/zsh"}},"event":{"fork":{"child":{"audit_token":{"pid":416},"ppid":415,"executable":{"path":"/bin/zsh"}}}}}
+{"time":"2026-04-04T18:43:03.173819Z","process":{"audit_token":{"pid":416,"euid":501},"ppid":415,"executable":{"path":"/bin/zsh"}},"event":{"exec":{"target":{"audit_token":{"pid":416,"pidversion":2},"ppid":415,"executable":{"path":"/usr/bin/touch"}},"args":["touch","example.txt"]}}}
+{"time":"2026-04-04T18:43:04.173819Z","process":{"audit_token":{"pid":416,"euid":501},"ppid":415,"executable":{"path":"/usr/bin/touch"}},"event":{"create":{"destination":{"new_path":{"dir":{"path":"/tmp"},"filename":"example.txt"}}}}}
+{"time":"2026-04-04T18:43:05.173819Z","process":{"audit_token":{"pid":416,"euid":501},"ppid":415,"executable":{"path":"/usr/bin/touch"}},"event":{"exit":{"stat":0}}}

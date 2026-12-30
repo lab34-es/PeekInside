@@ -1,0 +1,23 @@
+.build/
+.swiftpm/
+.DS_Store
+*.app
+xcuserdata/
+builds/
+
+# Certificates and signing
+*.pem
+*.key
+*.p12
+*.provisionprofile
+*.mobileprovision
+
+# Captured activity
+*.esconnections
+*.log
+
+# Local configuration
+.env
+.env.*
+__pycache__/
+*.pyc

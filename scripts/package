@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+
+# Reserve a unique number even across parallel invocations or a SwiftPM clean.
+# The earlier 1.0 and 1.1 builds used 1 and 2, respectively.
+template=app/resources/Info.plist
+version=$(plutil -extract CFBundleShortVersionString raw "$template")
+baseID=$(plutil -extract CFBundleIdentifier raw "$template")
+number=$(plutil -extract CFBundleVersion raw "$template")
+mkdir -p builds/.numbers
+while true; do
+    marker="builds/.numbers/$number"
+    if [[ ! -e "builds/PeekInside $version ($number).app" && ! -e "$marker" ]]; then
+        if mkdir "$marker" 2>/dev/null; then break; fi
+        if [[ ! -d "$marker" ]]; then echo "Unable to reserve build $number" >&2; exit 1; fi
+    fi
+    number=$((number+1))
+done
+name="PeekInside $version ($number)"
+package=$(mktemp -d "$PWD/.build/app.XXXXXXXX")
+app="$package/$name.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp "$1" "$app/Contents/MacOS/PeekInside"
+cp .build/AppIcon.icns "$app/Contents/Resources/"
+cp features/Traffic/proxy/traffic.py "$app/Contents/Resources/"
+plist="$app/Contents/Info.plist"
+cp "$template" "$plist"
+plutil -replace CFBundleName -string "$name" "$plist"
+plutil -replace CFBundleDisplayName -string "$name" "$plist"
+plutil -replace CFBundleVersion -string "$number" "$plist"
+plutil -replace CFBundleIdentifier -string "$baseID.build$number" "$plist"
+plutil -lint "$plist" >/dev/null
+NETWORK_APP_PROFILE=${NETWORK_APP_PROFILE:-}
+NETWORK_EXTENSION_PROFILE=${NETWORK_EXTENSION_PROFILE:-}
+CODE_SIGN_IDENTITY=${CODE_SIGN_IDENTITY:--}
+if [[ -n "$NETWORK_APP_PROFILE" || -n "$NETWORK_EXTENSION_PROFILE" ]]; then
+    if [[ "$CODE_SIGN_IDENTITY" == "-" || -z "$CODE_SIGN_IDENTITY" ]]; then
+        echo "Network Extension requires an Apple signing identity." >&2
+        exit 1
+    fi
+    xcrun swift -module-cache-path "$PWD/.build/cache/clang" scripts/PrepareNetwork.swift \
+        "$app" "$(dirname "$1")/ConnectionsExtension" "$package"
+    codesign --force --options runtime --sign "$CODE_SIGN_IDENTITY" --entitlements "$package/extension.entitlements" \
+        "$app/Contents/Library/SystemExtensions/"*.systemextension
+    codesign --force --options runtime --sign "$CODE_SIGN_IDENTITY" --entitlements "$package/app.entitlements" "$app"
+    rm "$package/app.entitlements" "$package/extension.entitlements"
+else
+    codesign --force --sign "$CODE_SIGN_IDENTITY" "$app"
+fi
+codesign --verify --deep --strict "$app"
+mv -n "$app" builds/
+rmdir "$package"
+echo "Built $PWD/builds/$name.app"
