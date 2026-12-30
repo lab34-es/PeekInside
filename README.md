@@ -8,8 +8,6 @@ PeekInside is a security forensics tool for MacOS. It makes use of Endpoint Secu
 
 ![PeekInside Traffic showing local HTTP requests and the response headers and HTML for GET /index.html](docs/images/peekinside-traffic.png)
 
-*The demo server logged its own Read events. Live capture shows file opens and closes when enabled.*
-
 > Please note Network Extension's granularity depends on the application being signed with an Apple's paid developer account. This prevents non-signed compilations of PeekInside from being acurate while showing "Connections" (netstat-like outpout). Other features work.
 
 ## Build and open PeekInside
